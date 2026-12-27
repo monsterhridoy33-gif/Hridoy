@@ -33,6 +33,7 @@ header p{animation-delay:.3s}
 @keyframes up{from{opacity:0;transform:translateY(20px)}}
 section.seen{animation:up .7s both}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+header{background:var(--board) url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22480%22%20height%3D%22320%22%20viewBox%3D%220%200%20480%20320%22%3E%3Cg%20fill%3D%22%23fff%22%20fill-opacity%3D%22.2%22%20font-family%3D%22serif%22%3E%3Ctext%20x%3D%2230%22%20y%3D%2250%22%20font-size%3D%2230%22%3EE%20%3D%20mc%C2%B2%3C/text%3E%3Ctext%20x%3D%22300%22%20y%3D%2270%22%20font-size%3D%2226%22%3EF%20%3D%20ma%3C/text%3E%3Ctext%20x%3D%22190%22%20y%3D%22130%22%20font-size%3D%2234%22%3EA%20B%20C%3C/text%3E%3Ctext%20x%3D%2240%22%20y%3D%22200%22%20font-size%3D%2226%22%3EV%20%3D%20IR%3C/text%3E%3Ctext%20x%3D%22330%22%20y%3D%22210%22%20font-size%3D%2230%22%3E%26lt%3B/%26gt%3B%3C/text%3E%3Ctext%20x%3D%22170%22%20y%3D%22285%22%20font-size%3D%2224%22%3Ea%C2%B2%20%2B%20b%C2%B2%20%3D%20c%C2%B2%3C/text%3E%3C/g%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.2%22%20stroke-width%3D%223%22%3E%3Cpath%20d%3D%22M360%20260q30-15%2050%200q20-15%2050%200v45q-30-15-50%200q-20-15-50%200zM410%20260v45%22/%3E%3Cellipse%20cx%3D%2290%22%20cy%3D%22115%22%20rx%3D%2245%22%20ry%3D%2216%22/%3E%3Cellipse%20cx%3D%2290%22%20cy%3D%22115%22%20rx%3D%2245%22%20ry%3D%2216%22%20transform%3D%22rotate%2860%2090%20115%29%22/%3E%3Cellipse%20cx%3D%2290%22%20cy%3D%22115%22%20rx%3D%2245%22%20ry%3D%2216%22%20transform%3D%22rotate%28120%2090%20115%29%22/%3E%3C/g%3E%3C/svg%3E");text-shadow:0 1px 4px #000a}
 </style>
 </head>
 <body>
@@ -48,6 +49,11 @@ section.seen{animation:up .7s both}
 <section><h2>Skills</h2><p>Microsoft Word, Microsoft Excel and website development</p></section>
 <section><h2>Contact</h2>
 <p><a href="https://www.facebook.com/profile.php?id=100011597257798" target="_blank" rel="noopener" style="color:inherit">Facebook profile</a></p></section>
+<section id="conv"><h2>Number system converter and adder</h2>
+<p><label for="n1">First number</label><br><input id="n1" placeholder="101.101" style="padding:10px;font:inherit;max-width:100%"> <select id="b1" aria-label="Base of First number" style="padding:10px;font:inherit;max-width:100%"><option value="2" selected>Binary (2)</option><option value="8">Octal (8)</option><option value="10">Decimal (10)</option><option value="16">Hexadecimal (16)</option></select></p>
+<p><label for="n2">Second number (optional, to add)</label><br><input id="n2" placeholder="11.01" style="padding:10px;font:inherit;max-width:100%"> <select id="b2" aria-label="Base of Second number (optional, to add)" style="padding:10px;font:inherit;max-width:100%"><option value="2" selected>Binary (2)</option><option value="8">Octal (8)</option><option value="10">Decimal (10)</option><option value="16">Hexadecimal (16)</option></select></p>
+<div id="out" aria-live="polite" style="overflow-wrap:anywhere"></div>
+</section>
 <section><h2>Leave a comment</h2>
 <form action="https://formsubmit.co/monsterhridoy33@gmail.com" method="POST" target="_blank" style="display:grid;gap:12px">
 <input type="hidden" name="_subject" value="New comment from your portfolio">
@@ -66,6 +72,35 @@ if('IntersectionObserver' in window){
 const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');o.unobserve(e.target)}}));
 document.querySelectorAll('section').forEach(x=>o.observe(x));
 }
+</script>
+<script>
+(()=>{
+const g=id=>document.getElementById(id);
+function parse(s,b){
+  s=s.trim().toUpperCase();
+  const d='0123456789ABCDEF'.slice(0,b);
+  if(!new RegExp('^(['+d+']+([.]['+d+']*)?|[.]['+d+']+)$').test(s)||s.length>60)return null;
+  const [i,f='']=s.split('.');
+  let n=0n;for(const c of i+f)n=n*BigInt(b)+BigInt(d.indexOf(c));
+  return [n,BigInt(b)**BigInt(f.length)];
+}
+function show([n,q],b){
+  let s=(n/q).toString(b),r=n%q,f='';
+  while(r&&f.length<16){r*=BigInt(b);f+=(r/q).toString(b);r%=q;}
+  return (s+(f?'.'+f:'')+(r?'…':'')).toUpperCase();
+}
+const all=v=>[[2,'Binary'],[8,'Octal'],[10,'Decimal'],[16,'Hexadecimal']].map(([b,n])=>'<p>'+n+': <strong>'+show(v,b)+'</strong></p>').join('');
+function run(){
+  const a=g('n1').value,c=g('n2').value,o=g('out');
+  if(!a.trim()){o.textContent='';return;}
+  const x=parse(a,+g('b1').value),y=c.trim()?parse(c,+g('b2').value):null;
+  if(!x||(c.trim()&&!y)){o.textContent='Please enter digits that match the selected base.';return;}
+  let h='<h3>First number</h3>'+all(x);
+  if(y)h+='<h3>Second number</h3>'+all(y)+'<h3>Sum</h3>'+all([x[0]*y[1]+y[0]*x[1],x[1]*y[1]]);
+  o.innerHTML=h;
+}
+g('conv').addEventListener('input',run);
+})();
 </script>
 </body>
 </html>
